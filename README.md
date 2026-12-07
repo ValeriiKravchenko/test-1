@@ -15,6 +15,8 @@ Keycloak (OAuth2/JWT), Testcontainers, Docker, Kubernetes, Terraform, AWS, GitHu
 
 | Path | Purpose |
 |---|---|
+| `docker-compose.yml` | Local infrastructure (PostgreSQL for now) |
+| `infra/` | Infrastructure configuration and init scripts |
 | `docs/adr/` | Architecture decision records |
 | `scripts/` | Helper scripts |
 
@@ -23,3 +25,11 @@ Services are added incrementally, one small commit at a time.
 ## Prerequisites
 
 Java 21, Docker with Compose, Git. Run `./scripts/check-env.sh` to verify your setup.
+
+## Quick start
+
+```bash
+docker compose up -d     # start local infrastructure
+docker compose ps        # wait until the postgres service is "healthy"
+docker compose down      # stop (data is kept); add -v to also delete data
+```

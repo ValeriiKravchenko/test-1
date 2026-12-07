@@ -1,0 +1,31 @@
+# Local development infrastructure. Not intended for production use:
+# credentials below are throwaway values for a developer machine.
+services:
+  postgres:
+    # pgvector image = official PostgreSQL + the pgvector extension, which the
+    # AI service will need for embeddings. Using it from day one avoids having
+    # to migrate the data volume to a different image later.
+    # The major version is pinned on purpose: "latest" can silently jump to a
+    # new major version that cannot read the existing data directory.
+    image: pgvector/pgvector:pg17
+    container_name: travel-postgres
+    environment:
+      POSTGRES_USER: travel
+      POSTGRES_PASSWORD: travel
+    ports:
+      - "5432:5432"
+    volumes:
+      # Named volume: data survives `docker compose down` (but not `down -v`).
+      - postgres-data:/var/lib/postgresql/data
+      # Scripts in this directory run once, when the data directory is empty.
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Lets other services (and `docker compose ps`) know when the database
+      # actually accepts connections, not merely when the container started.
+      test: ["CMD-SHELL", "pg_isready -U travel -d travel"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
